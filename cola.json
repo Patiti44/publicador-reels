@@ -425,7 +425,7 @@
       "🅰️ Equipo A: mis papás peleaban delante de mí. Dale ❤️ si te pasó",
       "🅱️ Equipo B: mis papás lo conversaban a solas. Dale ❤️ si fue así"
     ],
-    "intentos": 2,
+    "intentos": 3,
     "error": "Meta no recibió el video tras 3 envíos: HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
   },
   {
