@@ -441,13 +441,20 @@
     "texto": "“¿Qué es este desorden?” 🚪\nMismo niño. Mismos dibujos en el piso. Dos papás distintos.\nUno llegaba gritando. El otro llegaba diciendo “¡Hola, campeón!”.\n29 años después… su hijo sintió lo mismo al escuchar sus pasos.\n¿Qué sentías tú cuando llegaba tu papá? Comenta A o B 👇\n\n#papá #hijos #crianza #infancia #paternidad #padres #reflexion #reels",
     "publicar_en": "2026-11-29 12:30",
     "portada_ms": 1500,
-    "estado": "error",
+    "estado": "publicado",
     "comentarios": [
       "🅰️ Equipo A: me daba miedo cuando llegaba mi papá. Dale ❤️ si te pasó",
       "🅱️ Equipo B: yo corría a abrazarlo cuando llegaba. Dale ❤️ si tuviste ese papá"
     ],
     "intentos": 1,
-    "error": "Meta no recibió el video tras 3 envíos: HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
+    "contenedor": "17970072987027444",
+    "media_id": "18085078025341927",
+    "publicado": "2026-11-29 12:53",
+    "permalink": "https://www.instagram.com/reel/DgVMf7bQwdN/",
+    "comentarios_ids": [
+      "17941990611121239",
+      "18162488509449604"
+    ]
   },
   {
     "id": 26,
