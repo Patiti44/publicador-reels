@@ -462,11 +462,13 @@
     "texto": "“Toma. Y si te portas mal, te la quito.” 💸\nMismo niño. Misma mesada. Dos papás distintos.\nUno la usaba de castigo. El otro le enseñó un truco: gastar una parte y guardar otra.\n24 años después… uno tenía deudas y el otro, su casa.\n¿Te enseñaron a ahorrar? Comenta A o B 👇\n\n#papá #hijos #crianza #dinero #ahorro #finanzas #reflexion #reels",
     "publicar_en": "2026-11-30 12:30",
     "portada_ms": 1500,
-    "estado": "pendiente",
+    "estado": "error",
     "comentarios": [
       "🅰️ Equipo A: a mí me quitaban la mesada de castigo. Dale ❤️ si te pasó",
       "🅱️ Equipo B: a mí me enseñaron a ahorrar. Dale ❤️ si fue así"
-    ]
+    ],
+    "intentos": 1,
+    "error": "Meta no recibió el video tras 3 envíos: HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
   },
   {
     "id": 27,
