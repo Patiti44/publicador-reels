@@ -508,7 +508,7 @@
       "🅰️ Equipo A: a mí me dijeron “disfrútalo, para eso trabajaste”. Dale ❤️ si te pasó",
       "🅱️ Equipo B: a mí me enseñaron a pagarme primero. Dale ❤️ si fue así"
     ],
-    "intentos": 2,
+    "intentos": 3,
     "error": "Meta no recibió el video tras 3 envíos: HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
   },
   {
