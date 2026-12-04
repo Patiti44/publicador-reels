@@ -503,12 +503,14 @@
     "texto": "“¡Disfrútalo! Para eso trabajaste.” 💸\nMismo primer sueldo. Dos papás distintos.\nUno le dijo que lo gastara todo. El otro: “págate a ti primero”.\n30 años después… uno sin un peso ahorrado. El otro, sin deudas.\n¿Te enseñaron a ahorrar? Comenta A o B 👇\n\n#primersueldo #ahorro #finanzaspersonales #dinero #papá #hijos #reflexion #reels",
     "publicar_en": "2026-12-04 12:30",
     "portada_ms": 1500,
-    "estado": "pendiente",
+    "estado": "error",
     "comentarios": [
       "🅰️ Equipo A: a mí me dijeron “disfrútalo, para eso trabajaste”. Dale ❤️ si te pasó",
       "🅱️ Equipo B: a mí me enseñaron a pagarme primero. Dale ❤️ si fue así"
     ],
-    "intentos": 0
+    "intentos": 1,
+    "error": "Meta no recibió el video tras 3 envíos: HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+    "ultimo_intento": "2026-12-04 19:36"
   },
   {
     "id": 29,
