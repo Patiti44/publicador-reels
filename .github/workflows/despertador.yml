@@ -41,34 +41,23 @@ jobs:
         with:
           ref: main   # la cola de ahora, no la de hace 15 min cuando se lanzó la corrida
 
-      - name: ¿Toca publicar algo?
+      - name: ¿Toca publicar, chequear o avisar algo?
         id: cola
         run: |
-          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
-          import json, datetime as dt
-          FMT = '%Y-%m-%d %H:%M'
-          cola = json.load(open('cola.json', encoding='utf-8'))
-          ahora = dt.datetime.now()
-          toca = [x for x in cola if x['estado'] in ('pendiente', 'subiendo', 'error')
-                  and dt.datetime.strptime(x['publicar_en'], FMT) <= ahora and x.get('intentos', 0) < 5]
-          comentar = [x for x in cola if x['estado'] == 'publicado' and x.get('media_id')
-                      and len(x.get('comentarios_ids', [])) < len(x.get('comentarios', []))
-                      and x.get('comentar_intentos', 0) < 5]
-          print(f"toca={'si' if toca or comentar else 'no'}")
-          print(f"ids={','.join(str(x['id']) for x in toca + comentar)}")
-          EOF
+          python3 publicar_reel.py que-toca >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
       - name: Lanzar Publicar reels
-        if: steps.cola.outputs.toca == 'si'
+        if: steps.cola.outputs.toca == 'si' || steps.cola.outputs.chequear == 'si' || steps.cola.outputs.avisar == 'si'
         run: |
-          activos=$(gh run list --workflow publicar.yml --limit 10 --json status \
-                    --jq '[.[] | select(.status != "completed")] | length')
-          if [ "$activos" = "0" ]; then
-            echo "Toca #${{ steps.cola.outputs.ids }}: lanzando Publicar reels"
-            gh workflow run publicar.yml -f accion=ejecutar
+          activos=$(gh run list --workflow publicar.yml --limit 10 --json status                     --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$activos" != "0" ]; then echo "Publicar reels ya está corriendo ($activos)"; exit 0; fi
+          if [ "${{ steps.cola.outputs.toca }}" = "si" ]; then
+            echo "Toca #${{ steps.cola.outputs.ids }}: publicar"; gh workflow run publicar.yml -f accion=ejecutar
+          elif [ "${{ steps.cola.outputs.chequear }}" = "si" ]; then
+            echo "Chequeo previo de #${{ steps.cola.outputs.chequear_ids }}"; gh workflow run publicar.yml -f accion=chequear
           else
-            echo "Publicar reels ya está corriendo ($activos)"
+            echo "Hay problemas por avisar"; gh workflow run publicar.yml -f accion=avisar
           fi
 
       - name: Seguir el latido

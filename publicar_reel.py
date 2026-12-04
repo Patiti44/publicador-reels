@@ -16,7 +16,7 @@ Comandos (desde la carpeta del proyecto):
 
 FECHA en hora local: "2026-11-13 19:00".
 """
-import argparse, json, os, sys, time, datetime as dt
+import argparse, json, os, re, sys, time, datetime as dt
 import urllib.request, urllib.parse, urllib.error
 from pathlib import Path
 
@@ -49,7 +49,7 @@ def cargar_config():
     if not CONFIG.exists(): sys.exit('Falta publicar/config.json. Copia config.ejemplo.json a config.json y completa el token (ver GUIA.md).')
     c = leer(CONFIG, {})
     if not c.get('access_token') or 'PEGA' in c['access_token']: sys.exit('config.json no tiene un access_token válido (ver GUIA.md).')
-    c.setdefault('api_version', 'v23.0'); c.setdefault('upload_host', 'https://rupload.facebook.com'); c.setdefault('api', 'auto')
+    c.setdefault('api_version', 'v27.0'); c.setdefault('upload_host', 'https://rupload.facebook.com'); c.setdefault('api', 'auto')
     c.setdefault('host_instagram', 'https://graph.instagram.com'); c.setdefault('host_facebook', 'https://graph.facebook.com')
     if not c.get('graph_host'): c['graph_host'] = c['host_facebook'] if c['api'] == 'facebook' else c['host_instagram']
     return c
@@ -258,46 +258,83 @@ def subir_por_tunel(api, contenedor, uri, video: Path):
     raise ErrorAPI('no se pudo abrir ningún túnel -> ' + ' | '.join(errores))
 
 
+def version_vigente(api):
+    """Versión de la Graph API que Meta usa hoy (sale del enlace de paginación; nunca se registra porque trae el token).
+    Meta va apagando versiones: el 04-12-2026 la v23.0 empezó a rechazar todo video nuevo con ProcessingFailedError,
+    aunque los videos que ya conocía seguían pasando."""
+    try:
+        r = api.get(f"{user_id(api)}/media", {'fields': 'id', 'limit': 1})
+        m = re.search(r'/(v\d+\.\d+)/', (r.get('paging') or {}).get('next', ''))
+        return m.group(1) if m else None
+    except ErrorAPI: return None
+
+
+def versiones_api(api):
+    """Primero la versión vigente de Meta, después la configurada (sin repetir)."""
+    if api.sim: return [api.c['api_version']]
+    vs = [version_vigente(api), api.c['api_version']]
+    return [v for i, v in enumerate(vs) if v and v not in vs[:i]]
+
+
+def ruta_video(item):
+    return (RAIZ / item['video']) if not Path(item['video']).is_absolute() else Path(item['video'])
+
+
+def enviar_video(api, uid, video: Path, p):
+    """Crea el contenedor y hace que Meta reciba el video. Cada envío usa un contenedor nuevo:
+    Pages HD con cada versión de la API, después túnel, y al final la versión liviana de 720p.
+    Devuelve (api_usada, contenedor)."""
+    modo = api.c.get('subida', 'tunel')
+    fuente = video if api.sim else (version_hd(video) if modo == 'pages' else version_instagram(video) if modo == 'tunel' else video)
+    vs = versiones_api(api)
+    envios = [(v, 'principal') for v in vs]
+    if len(envios) < 2: envios.append((vs[0], 'tunel'))
+    if modo == 'pages': envios.append((vs[0], 'liviana'))
+    ultimo = None
+    for intento, (v, via) in enumerate(envios, 1):
+        apiv = API(dict(api.c, api_version=v), api.sim)
+        if via == 'liviana' and not api.sim: fuente = version_instagram(video)  # Meta casi siempre acepta la de 720p
+        rc = apiv.post(f'{uid}/media', p); cont = rc['id']
+        log(f"  contenedor {cont} (envío {intento}/{len(envios)}, API {v}, {via})")
+        try:
+            if api.sim: r = apiv.subir(cont, fuente, rc.get('uri'))
+            elif via == 'principal' and modo in ('tunel', 'pages'): r = subir_video(apiv, cont, rc.get('uri'), fuente)
+            elif modo in ('tunel', 'pages'): r = subir_por_tunel(apiv, cont, rc.get('uri'), fuente)
+            else: r = apiv.subir(cont, fuente, rc.get('uri'))
+            if not r.get('success', True): raise ErrorAPI(f'la subida falló: {r}')
+            return apiv, cont
+        except (ErrorAPI, RuntimeError) as e:
+            ultimo = e; log(f'  el envío {intento} falló: {e}'); time.sleep(5)
+    raise ErrorAPI(f'Meta no recibió el video tras {len(envios)} envíos: {ultimo}')
+
+
+def esperar_procesado(api, cont, limite=600):
+    if api.sim: return 'FINISHED', ''
+    estado, s, t0 = 'IN_PROGRESS', {}, time.time()
+    while time.time() - t0 < limite:
+        s = api.get(cont, {'fields': 'status_code,status'}); estado = s.get('status_code', '')
+        if estado in ('FINISHED', 'PUBLISHED', 'ERROR', 'EXPIRED'): break
+        time.sleep(10)
+    return estado, s.get('status', '')
+
+
 def publicar(api, uid, item):
-    video = (RAIZ / item['video']) if not Path(item['video']).is_absolute() else Path(item['video'])
+    video = ruta_video(item)
     if not video.exists(): raise ErrorAPI(f'no existe el video {video}')
     cont = item.get('contenedor')
+    if cont and item.get('api_version'): api = API(dict(api.c, api_version=item['api_version']), api.sim)
     if not cont:  # 1) crear contenedor de Reel  2) que Meta reciba el video (con reintentos, cada uno con contenedor nuevo)
         p = {'media_type': 'REELS', 'upload_type': 'resumable', 'caption': item['texto'], 'share_to_feed': 'true'}
         if item.get('portada_ms') is not None: p['thumb_offset'] = str(item['portada_ms'])
-        modo = api.c.get('subida', 'tunel')
-        fuente = video if api.sim else (version_hd(video) if modo == 'pages' else version_instagram(video) if modo == 'tunel' else video)
-        liviana = None
-        ultimo = None
-        for intento in range(1, 4):
-            if intento == 3 and modo == 'pages' and not api.sim:  # último envío: versión liviana de 720p, que Meta siempre acepta
-                fuente = liviana = liviana or version_instagram(video)
-            rc = api.post(f'{uid}/media', p); cont = rc['id']
-            log(f"  contenedor {cont} (envío {intento}/3, modo {modo})")
-            try:
-                if api.sim: r = api.subir(cont, fuente, rc.get('uri'))
-                elif intento != 2 and modo == 'pages': r = subir_por_tunel(api, cont, rc.get('uri'), fuente)  # 1: túnel HD, 2: Pages HD, 3: túnel 720p (probado)
-                elif modo in ('tunel', 'pages'): r = subir_video(api, cont, rc.get('uri'), fuente)
-                else: r = api.subir(cont, fuente, rc.get('uri'))
-                if not r.get('success', True): raise ErrorAPI(f'la subida falló: {r}')
-                break
-            except (ErrorAPI, RuntimeError) as e:
-                ultimo = e; log(f'  el envío {intento} falló: {e}'); cont = None; time.sleep(5)
-        if not cont: raise ErrorAPI(f'Meta no recibió el video tras 3 envíos: {ultimo}')
-        item['contenedor'] = cont; item['estado'] = 'subiendo'  # solo se reanuda un contenedor con el video ya subido
+        api, cont = enviar_video(api, uid, video, p)
+        item['contenedor'] = cont; item['api_version'] = api.c['api_version']; item['estado'] = 'subiendo'  # solo se reanuda un contenedor con el video ya subido
         log('  video recibido por Meta, esperando a que Instagram lo procese…')
-    if api.sim: estado = 'FINISHED'
-    else:  # 3) esperar el procesamiento
-        estado, t0 = 'IN_PROGRESS', time.time()
-        while time.time() - t0 < 600:
-            s = api.get(cont, {'fields': 'status_code,status'}); estado = s.get('status_code', '')
-            if estado in ('FINISHED', 'PUBLISHED'): break
-            if estado in ('ERROR', 'EXPIRED'): item.pop('contenedor', None); raise ErrorAPI(f"procesamiento {estado}: {s.get('status', '')}")
-            time.sleep(10)
+    estado, detalle = esperar_procesado(api, cont)  # 3) esperar el procesamiento
+    if estado in ('ERROR', 'EXPIRED'): item.pop('contenedor', None); raise ErrorAPI(f"procesamiento {estado}: {detalle}")
     if estado not in ('FINISHED', 'PUBLISHED'): raise ErrorAPI('Instagram sigue procesando; se reintentará en la próxima ejecución')
     med = api.post(f'{uid}/media_publish', {'creation_id': cont})['id']  # 4) publicar
     item['media_id'] = med; item['estado'] = 'publicado'; item['publicado'] = dt.datetime.now().strftime(FMT)
-    item.pop('error', None)
+    for k in ('error', 'avisado', 'chequeo_error'): item.pop(k, None)
     if not api.sim:
         try: item['permalink'] = api.get(med, {'fields': 'permalink'}).get('permalink')
         except ErrorAPI: pass
@@ -333,18 +370,92 @@ def cmd_comentar(a):
 def cmd_probar_subida(a):
     """Crea un contenedor y hace que Meta reciba el video, pero NO publica (el contenedor caduca solo en 24 h)."""
     c = cargar_config(); api = API(c); uid = user_id(api)
-    modo = c.get('subida', 'tunel'); video = Path(a.video).resolve()
-    video = version_hd(video) if modo == 'pages' else version_instagram(video)
-    rc = api.post(f'{uid}/media', {'media_type': 'REELS', 'upload_type': 'resumable'}); cont = rc['id']
-    log(f'PRUEBA (no publica): contenedor {cont}, video {video.name}')
-    r = subir_video(api, cont, rc.get('uri'), video) if modo in ('tunel', 'pages') else api.subir(cont, video, rc.get('uri'))
-    log(f'  respuesta de subida: {r}')
-    for _ in range(30):
-        st = api.get(cont, {'fields': 'status_code,status'})
-        if st.get('status_code') in ('FINISHED', 'ERROR', 'EXPIRED'): break
-        time.sleep(10)
-    log(f"  PRUEBA estado final: {st.get('status_code')} - {st.get('status')}")
-    if st.get('status_code') != 'FINISHED': sys.exit(1)
+    log(f'PRUEBA (no publica): {Path(a.video).name}')
+    api, cont = enviar_video(api, uid, Path(a.video).resolve(), {'media_type': 'REELS', 'upload_type': 'resumable'})
+    estado, detalle = esperar_procesado(api, cont, 300)
+    log(f"  PRUEBA estado final: {estado} - {detalle} (API {api.c['api_version']})")
+    if estado != 'FINISHED': sys.exit(1)
+
+
+def cmd_chequear(a):
+    """Prueba sin publicar el próximo reel pendiente (sale dentro de 30 h). Si Meta lo rechaza, queda marcado
+    para que el aviso por correo salga horas antes de la publicación y no después."""
+    c = cargar_config(); api = API(c); cola = leer(COLA, []); ahora = dt.datetime.now()
+    prox = [x for x in cola if x['estado'] == 'pendiente' and dt.datetime.strptime(x['publicar_en'], FMT) <= ahora + dt.timedelta(hours=30)]
+    if not prox: log('Chequeo previo: nada pendiente en las próximas 30 h.'); return
+    item = min(prox, key=lambda x: x['publicar_en']); uid = user_id(api); marca = ahora.strftime(FMT)
+    log(f"Chequeo previo de #{item['id']} ({Path(item['video']).name}), sale {item['publicar_en']}")
+    try:
+        api, cont = enviar_video(api, uid, ruta_video(item), {'media_type': 'REELS', 'upload_type': 'resumable'})
+        estado, detalle = esperar_procesado(api, cont, 300)
+        if estado != 'FINISHED': raise ErrorAPI(f'procesamiento {estado}: {detalle}')
+        item['chequeo'] = f"ok {marca} (API {api.c['api_version']})"; item.pop('chequeo_error', None)
+        log(f"  chequeo OK con la API {api.c['api_version']}")
+    except ErrorAPI as e:
+        item['chequeo'] = f'falló {marca}'; item['chequeo_error'] = str(e)
+        log(f"  CHEQUEO FALLÓ #{item['id']}: {e}")
+    guardar(COLA, cola)
+
+
+def problemas(cola):
+    """Lo que merece aviso por correo y todavía no se avisó."""
+    out = []
+    for x in cola:
+        if x.get('avisado'): continue
+        if x['estado'] in ('error', 'subiendo') and x.get('intentos', 0) >= 3:
+            out.append((x, f"no se pudo publicar tras {x['intentos']} intentos: {x.get('error', '')}"))
+        elif x['estado'] == 'pendiente' and x.get('chequeo_error'):
+            out.append((x, f"el chequeo previo (sin publicar) falló: {x['chequeo_error']}"))
+    return out
+
+
+def cmd_avisar(a):
+    """Imprime en Markdown los problemas nuevos y los marca como avisados (el workflow abre un issue = correo)."""
+    cola = leer(COLA, []); ps = problemas(cola)
+    if not ps: return
+    for x, motivo in ps:
+        print(f"- **#{x['id']}** `{Path(x['video']).name}` (programado {x['publicar_en']}): {motivo}")
+        x['avisado'] = True
+    guardar(COLA, cola)
+
+
+def puede_reintentar(x, ahora):
+    """5 intentos seguidos; después uno por hora hasta 36 h tarde (antes se rendía para siempre al 5º intento)."""
+    if x.get('intentos', 0) < 5: return True
+    if ahora - dt.datetime.strptime(x['publicar_en'], FMT) > dt.timedelta(hours=36): return False
+    ult = x.get('ultimo_intento')
+    return not ult or ahora - dt.datetime.strptime(ult, FMT) >= dt.timedelta(minutes=60)
+
+
+def por_publicar(cola, ahora):
+    return [x for x in cola if x['estado'] in ('pendiente', 'subiendo', 'error')
+            and dt.datetime.strptime(x['publicar_en'], FMT) <= ahora and puede_reintentar(x, ahora)]
+
+
+def por_chequear(cola, ahora):
+    """Pendientes que salen dentro de 26 h sin un chequeo OK en las últimas 20 h (ni un intento en las últimas 3 h)."""
+    out = []
+    for x in cola:
+        if x['estado'] != 'pendiente': continue
+        sale = dt.datetime.strptime(x['publicar_en'], FMT)
+        if not (ahora < sale <= ahora + dt.timedelta(hours=26)): continue
+        ch = x.get('chequeo', '')
+        m = re.search(r'\d{4}-\d\d-\d\d \d\d:\d\d', ch)
+        cuando = dt.datetime.strptime(m.group(0), FMT) if m else None
+        if cuando and ch.startswith('ok') and ahora - cuando < dt.timedelta(hours=20): continue
+        if cuando and ch.startswith('falló') and ahora - cuando < dt.timedelta(hours=3): continue
+        out.append(x)
+    return out
+
+
+def cmd_que_toca(a):
+    """Para el Despertador: imprime toca=si|no, chequear=si|no, avisar=si|no e ids (formato GITHUB_OUTPUT). No necesita token."""
+    cola = leer(COLA, []); ahora = dt.datetime.now()
+    tocan = por_publicar(cola, ahora) + comentarios_pendientes(cola)
+    ch = por_chequear(cola, ahora)
+    print(f"toca={'si' if tocan else 'no'}"); print(f"ids={','.join(str(x['id']) for x in tocan)}")
+    print(f"chequear={'si' if ch else 'no'}"); print(f"chequear_ids={','.join(str(x['id']) for x in ch)}")
+    print(f"avisar={'si' if problemas(cola) else 'no'}")
 
 
 def cmd_ejecutar(a):
@@ -354,7 +465,7 @@ def cmd_ejecutar(a):
         try: cmd_renovar(a, c); api = API(cargar_config())
         except ErrorAPI as e: log(f'No se pudo renovar el token: {e}')
     cola = leer(COLA, []); ahora = dt.datetime.now()
-    tocan = [x for x in cola if x['estado'] in ('pendiente', 'subiendo', 'error') and dt.datetime.strptime(x['publicar_en'], FMT) <= ahora and x.get('intentos', 0) < 5]
+    tocan = por_publicar(cola, ahora)
     if not tocan:
         if comentarios_pendientes(cola): cmd_comentar(a)
         else: log('Nada que publicar.' + (' (simulación)' if a.simular else ''))
@@ -366,9 +477,9 @@ def cmd_ejecutar(a):
             publicar(api, uid, json.loads(json.dumps(item))); continue  # no toca la cola
         try: publicar(api, uid, item)
         except ErrorAPI as e:
-            item['intentos'] = item.get('intentos', 0) + 1; item['error'] = str(e)
+            item['intentos'] = item.get('intentos', 0) + 1; item['error'] = str(e); item['ultimo_intento'] = dt.datetime.now().strftime(FMT)
             if item['estado'] != 'subiendo' or 'contenedor' not in item: item['estado'] = 'error'
-            log(f"  ERROR #{item['id']} (intento {item['intentos']}/5): {e}")
+            log(f"  ERROR #{item['id']} (intento {item['intentos']}): {e}")
         guardar(COLA, cola)
     if not a.simular and comentarios_pendientes(cola): cmd_comentar(a)
 
@@ -380,10 +491,12 @@ def main():
     g = sp.add_parser('agregar'); g.add_argument('video'); g.add_argument('fecha', help='"AAAA-MM-DD HH:MM" hora local')
     g.add_argument('--texto'); g.add_argument('--texto-archivo'); g.add_argument('--portada-ms', type=int, default=None, help='ms del video para la portada')
     pr = sp.add_parser('probar-subida'); pr.add_argument('video')
+    sp.add_parser('chequear'); sp.add_parser('avisar'); sp.add_parser('que-toca')
     cm = sp.add_parser('comentar'); cm.add_argument('--simular', action='store_true')
     e = sp.add_parser('ejecutar'); e.add_argument('--simular', action='store_true'); e.add_argument('--max', type=int, default=1, help='máximo de reels por ejecución')
     a = ap.parse_args()
-    try: {'verificar': cmd_verificar, 'renovar': cmd_renovar, 'agregar': cmd_agregar, 'cola': cmd_cola, 'ejecutar': cmd_ejecutar, 'probar-subida': cmd_probar_subida, 'comentar': cmd_comentar}[a.cmd](a)
+    try: {'verificar': cmd_verificar, 'renovar': cmd_renovar, 'agregar': cmd_agregar, 'cola': cmd_cola, 'ejecutar': cmd_ejecutar, 'probar-subida': cmd_probar_subida, 'comentar': cmd_comentar,
+         'chequear': cmd_chequear, 'avisar': cmd_avisar, 'que-toca': cmd_que_toca}[a.cmd](a)
     except ErrorAPI as e: log(f'ERROR: {e}'); sys.exit(1)
 
 

@@ -14,7 +14,7 @@ on:
       accion:
         description: 'Qué hacer'
         type: choice
-        options: [ejecutar, simular, probar-subida]
+        options: [ejecutar, chequear, avisar, simular, probar-subida]
         default: ejecutar
       video:
         description: 'Video para probar-subida (ruta en el repo)'
@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: publicar-reels
@@ -52,7 +53,7 @@ jobs:
           python - <<'EOF'
           import json, os
           json.dump({'access_token': os.environ['IG_TOKEN'], 'ig_user_id': os.environ['IG_USER_ID'], 'api': 'facebook',
-                     'graph_host': 'https://graph.facebook.com', 'api_version': 'v23.0', 'upload_host': 'https://rupload.facebook.com',
+                     'graph_host': 'https://graph.facebook.com', 'api_version': 'v27.0', 'upload_host': 'https://rupload.facebook.com',
                      'subida': 'pages', 'tuneles': ['serveo', 'localhostrun']}, open('config.json', 'w'))
           EOF
 
@@ -68,8 +69,25 @@ jobs:
           case "${{ inputs.accion }}" in
             simular) python publicar_reel.py ejecutar --simular ;;
             probar-subida) V="${{ inputs.video }}"; [ -z "$V" ] && V=$(ls videos/*.mp4 | head -1); python publicar_reel.py probar-subida "$V" ;;
+            chequear) python publicar_reel.py chequear ;;
+            avisar) true ;;
             *) python publicar_reel.py ejecutar ;;
           esac
+
+      - name: Avisar por correo si algo falló
+        # Abre un issue en este repo: GitHub le manda un correo al dueño. Cada problema se avisa una sola vez.
+        if: always() && inputs.accion != 'probar-subida' && inputs.accion != 'simular'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python publicar_reel.py avisar > aviso.md || true
+          if [ -s aviso.md ]; then
+            { echo "Hola @Patiti44: el publicador tuvo problemas con estos reels."; echo; cat aviso.md; echo;
+              echo "Sigue reintentando solo (una vez por hora, hasta 36 h tarde). Si no se arregla, abre Claude y pídele que lo revise.";
+              echo; echo "Registro: https://github.com/${{ github.repository }}/blob/main/registro.log"; } > cuerpo.md
+            gh issue create --title "⚠️ Reels sin publicar: revisar ($(date '+%d-%m %H:%M'))" --body-file cuerpo.md
+          fi
+          rm -f aviso.md cuerpo.md
 
       - name: Guardar el estado de la cola
         if: always()
