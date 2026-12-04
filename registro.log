@@ -708,3 +708,8 @@
 [2026-12-04 13:41:00]   el envío 3 falló: fallo de red o respuesta inválida: TimeoutError('The read operation timed out')
 [2026-12-04 13:41:05]   ERROR #28 (intento 5/5): Meta no recibió el video tras 3 envíos: fallo de red o respuesta inválida: TimeoutError('The read operation timed out')
 [2026-12-04 15:56:03] Nada que publicar.
+[2026-12-04 19:11:30] PRUEBA (no publica): contenedor 17971081173027444, video hermano_mayor_hd.mp4
+[2026-12-04 19:11:30]   publicando hermano_mayor_hd.mp4 (6.5 MB) en GitHub Pages…
+[2026-12-04 19:12:05]   GitHub Pages listo; Meta descarga el video…
+[2026-12-04 19:12:28]   respuesta de subida: {'success': True, 'message': 'Upload Successful.'}
+[2026-12-04 19:12:29]   PRUEBA estado final: FINISHED - Finished: Media has been uploaded and it is ready to be published.
