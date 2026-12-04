@@ -707,3 +707,4 @@
 [2026-12-04 13:36:00]   túnel localhostrun abierto; Meta descarga el video…
 [2026-12-04 13:41:00]   el envío 3 falló: fallo de red o respuesta inválida: TimeoutError('The read operation timed out')
 [2026-12-04 13:41:05]   ERROR #28 (intento 5/5): Meta no recibió el video tras 3 envíos: fallo de red o respuesta inválida: TimeoutError('The read operation timed out')
+[2026-12-04 15:56:03] Nada que publicar.
