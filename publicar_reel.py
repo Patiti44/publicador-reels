@@ -286,16 +286,22 @@ def enviar_video(api, uid, video: Path, p):
     Devuelve (api_usada, contenedor)."""
     modo = api.c.get('subida', 'tunel')
     fuente = video if api.sim else (version_hd(video) if modo == 'pages' else version_instagram(video) if modo == 'tunel' else video)
-    vs = versiones_api(api)
-    envios = [(v, 'principal') for v in vs]
-    if len(envios) < 2: envios.append((vs[0], 'tunel'))
-    if modo == 'pages': envios.append((vs[0], 'liviana'))
-    ultimo = None
-    for intento, (v, via) in enumerate(envios, 1):
+    # Meta falla a ratos con ProcessingFailedError (a los ~34 s) y a ratos acepta el mismo archivo: hay que insistir
+    # alternando caminos y tamaños. Desde el 04-12-2026: 6 envíos por corrida en vez de 3.
+    vs = versiones_api(api); v0 = vs[0]
+    envios = [(v, 'principal', 'hd') for v in vs]
+    if modo == 'pages':
+        envios += [(v0, 'tunel', '720'), (v0, 'principal', '720'), (v0, 'principal', 'hd'), (v0, 'tunel', 'hd'), (v0, 'principal', '720')]
+    else:
+        envios += [(v0, 'principal', 'hd')] * 3
+    envios = envios[:6] if not api.sim else envios[:1]
+    hd, liviana, ultimo = fuente, None, None
+    for intento, (v, via, tam) in enumerate(envios, 1):
         apiv = API(dict(api.c, api_version=v), api.sim)
-        if via == 'liviana' and not api.sim: fuente = version_instagram(video)  # Meta casi siempre acepta la de 720p
+        if not api.sim and tam == '720': fuente = liviana = liviana or version_instagram(video)
+        elif not api.sim: fuente = hd
         rc = apiv.post(f'{uid}/media', p); cont = rc['id']
-        log(f"  contenedor {cont} (envío {intento}/{len(envios)}, API {v}, {via})")
+        log(f"  contenedor {cont} (envío {intento}/{len(envios)}, API {v}, {via} {tam})")
         try:
             if api.sim: r = apiv.subir(cont, fuente, rc.get('uri'))
             elif via == 'principal' and modo in ('tunel', 'pages'): r = subir_video(apiv, cont, rc.get('uri'), fuente)
@@ -304,7 +310,7 @@ def enviar_video(api, uid, video: Path, p):
             if not r.get('success', True): raise ErrorAPI(f'la subida falló: {r}')
             return apiv, cont
         except (ErrorAPI, RuntimeError) as e:
-            ultimo = e; log(f'  el envío {intento} falló: {e}'); time.sleep(5)
+            ultimo = e; log(f'  el envío {intento} falló: {e}'); time.sleep(20)
     raise ErrorAPI(f'Meta no recibió el video tras {len(envios)} envíos: {ultimo}')
 
 
@@ -420,11 +426,11 @@ def cmd_avisar(a):
 
 
 def puede_reintentar(x, ahora):
-    """5 intentos seguidos; después uno por hora hasta 36 h tarde (antes se rendía para siempre al 5º intento)."""
+    """5 intentos seguidos; después uno cada 30 min hasta 36 h tarde (antes se rendía para siempre al 5º intento)."""
     if x.get('intentos', 0) < 5: return True
     if ahora - dt.datetime.strptime(x['publicar_en'], FMT) > dt.timedelta(hours=36): return False
     ult = x.get('ultimo_intento')
-    return not ult or ahora - dt.datetime.strptime(ult, FMT) >= dt.timedelta(minutes=60)
+    return not ult or ahora - dt.datetime.strptime(ult, FMT) >= dt.timedelta(minutes=30)
 
 
 def por_publicar(cola, ahora):

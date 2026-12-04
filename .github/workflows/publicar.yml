@@ -32,7 +32,7 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       TZ: America/Santiago
       PUBLICAR_DATOS: ${{ github.workspace }}
@@ -83,7 +83,7 @@ jobs:
           python publicar_reel.py avisar > aviso.md || true
           if [ -s aviso.md ]; then
             { echo "Hola @Patiti44: el publicador tuvo problemas con estos reels."; echo; cat aviso.md; echo;
-              echo "Sigue reintentando solo (una vez por hora, hasta 36 h tarde). Si no se arregla, abre Claude y pídele que lo revise.";
+              echo "Sigue reintentando solo (cada 30 min, hasta 36 h tarde). Si no se arregla, abre Claude y pídele que lo revise.";
               echo; echo "Registro: https://github.com/${{ github.repository }}/blob/main/registro.log"; } > cuerpo.md
             gh issue create --title "⚠️ Reels sin publicar: revisar ($(date '+%d-%m %H:%M'))" --body-file cuerpo.md
           fi
