@@ -600,7 +600,10 @@
     "comentarios": [
       "🅰️ Equipo A: yo agarraba el millón al tiro. Dale ❤️ si tú también",
       "🅱️ Equipo B: yo elegía el peso y esperaba los 30 días. Dale ❤️ si tú también"
-    ]
+    ],
+    "chequeo": "falló 2026-12-05 12:48",
+    "chequeo_error": "Meta no recibió el video tras 6 envíos: HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+    "avisado": true
   },
   {
     "id": 35,
