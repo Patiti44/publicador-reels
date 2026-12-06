@@ -601,9 +601,8 @@
       "🅰️ Equipo A: yo agarraba el millón al tiro. Dale ❤️ si tú también",
       "🅱️ Equipo B: yo elegía el peso y esperaba los 30 días. Dale ❤️ si tú también"
     ],
-    "chequeo": "falló 2026-12-06 11:45",
-    "avisado": true,
-    "chequeo_error": "Meta no recibió el video tras 6 envíos: HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
+    "chequeo": "ok 2026-12-06 12:01 (API v27.0)",
+    "avisado": true
   },
   {
     "id": 35,
