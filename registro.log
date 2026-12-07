@@ -1119,3 +1119,13 @@
 [2026-12-07 12:36:18] Comentando #30 https://www.instagram.com/reel/Dgpw7hKhHVu/
 [2026-12-07 12:36:20]   comentario 18200817808403350: 🅰️ Equipo A: a mí me compraban todo para que no llorara. Dale ❤️ si te pasó
 [2026-12-07 12:36:24]   comentario 18081808628455132: 🅱️ Equipo B: a mí me dijeron “gánatelo”. Dale ❤️ si tuviste ese papá
+[2026-12-07 12:50:44] Chequeo previo de #35 (me_prestas_hd.mp4), sale 2026-12-08 12:30
+[2026-12-07 12:50:46]   contenedor 17971618701027444 (envío 1/6, API v27.0, principal hd)
+[2026-12-07 12:50:46]   publicando me_prestas_hd.mp4 (6.2 MB) en GitHub Pages…
+[2026-12-07 12:51:13]   GitHub Pages listo; Meta descarga el video…
+[2026-12-07 12:51:48]   el envío 1 falló: HTTP 400: {"debug_info":{"retriable":false,"type":"ProcessingFailedError","message":"Request processing failed"}}
+[2026-12-07 12:52:08]   instalando ffmpeg en el runner…
+[2026-12-07 12:53:29]   versión para Instagram: me_prestas_ig720.mp4 (3.5 MB)
+[2026-12-07 12:53:30]   contenedor 17971619202027444 (envío 2/6, API v27.0, tunel 720)
+[2026-12-07 12:53:34]   túnel serveo abierto; Meta descarga el video…
+[2026-12-07 12:54:02]   chequeo OK con la API v27.0
