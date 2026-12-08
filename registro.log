@@ -1225,3 +1225,13 @@
 [2026-12-08 12:39:07] Comentando #35 https://www.instagram.com/reel/DgsWDRjTFNY/
 [2026-12-08 12:39:10]   comentario 18418951480090334: 🅰️ Equipo A: yo le presto a mis amigos aunque me cueste. Dale ❤️ si eres así
 [2026-12-08 12:39:14]   comentario 18364219420218592: 🅱️ Equipo B: yo no presto plata, pero ayudo de otra forma. Dale ❤️ si eres así
+[2026-12-08 12:50:43] Chequeo previo de #31 (no_hay_plata_hd.mp4), sale 2026-12-09 12:30
+[2026-12-08 12:50:45]   contenedor 17971808658027444 (envío 1/6, API v27.0, principal hd)
+[2026-12-08 12:50:45]   publicando no_hay_plata_hd.mp4 (6.5 MB) en GitHub Pages…
+[2026-12-08 12:51:20]   GitHub Pages listo; Meta descarga el video…
+[2026-12-08 12:51:55]   el envío 1 falló: HTTP 400: {"debug_info":{"retriable":false,"type":"ProcessingFailedError","message":"Request processing failed"}}
+[2026-12-08 12:52:15]   instalando ffmpeg en el runner…
+[2026-12-08 13:08:50]   versión para Instagram: no_hay_plata_ig720.mp4 (3.7 MB)
+[2026-12-08 13:08:51]   contenedor 17971811283027444 (envío 2/6, API v27.0, tunel 720)
+[2026-12-08 13:08:54]   túnel serveo abierto; Meta descarga el video…
+[2026-12-08 13:09:22]   chequeo OK con la API v27.0
