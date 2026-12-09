@@ -1351,3 +1351,13 @@
 [2026-12-09 12:44:28] Comentando #31 https://www.instagram.com/reel/Dgu7dgrOyT2/
 [2026-12-09 12:44:30]   comentario 18027934925712183: 🅰️ Equipo A: en mi casa solo se gritaba “¡no hay plata!”. Dale ❤️ si te pasó
 [2026-12-09 12:44:36]   comentario 18123968569959487: 🅱️ Equipo B: a mí me explicaron el presupuesto. Dale ❤️ si tuviste esa mamá
+[2026-12-09 12:55:33] Chequeo previo de #36 (te_ganas_el_loto_hd.mp4), sale 2026-12-10 12:30
+[2026-12-09 12:55:33]   contenedor 17971996608027444 (envío 1/6, API v27.0, principal hd)
+[2026-12-09 12:55:33]   publicando te_ganas_el_loto_hd.mp4 (6.3 MB) en GitHub Pages…
+[2026-12-09 12:56:08]   GitHub Pages listo; Meta descarga el video…
+[2026-12-09 12:56:44]   el envío 1 falló: HTTP 400: {"debug_info":{"retriable":false,"type":"ProcessingFailedError","message":"Request processing failed"}}
+[2026-12-09 12:57:04]   instalando ffmpeg en el runner…
+[2026-12-09 12:59:39]   versión para Instagram: te_ganas_el_loto_ig720.mp4 (3.6 MB)
+[2026-12-09 12:59:40]   contenedor 17971997379027444 (envío 2/6, API v27.0, tunel 720)
+[2026-12-09 12:59:42]   túnel serveo abierto; Meta descarga el video…
+[2026-12-09 13:00:13]   chequeo OK con la API v27.0
