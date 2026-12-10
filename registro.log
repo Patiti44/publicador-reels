@@ -1364,3 +1364,13 @@
 [2026-12-10 01:02:41] Nada que publicar.
 [2026-12-10 02:36:47] Nada que publicar.
 [2026-12-10 08:50:01] Nada que publicar.
+[2026-12-10 09:06:51] Chequeo previo de #36 (te_ganas_el_loto_hd.mp4), sale 2026-12-10 12:30
+[2026-12-10 09:06:54]   contenedor 17972149677027444 (envío 1/6, API v27.0, principal hd)
+[2026-12-10 09:06:54]   publicando te_ganas_el_loto_hd.mp4 (6.3 MB) en GitHub Pages…
+[2026-12-10 09:07:21]   GitHub Pages listo; Meta descarga el video…
+[2026-12-10 09:07:55]   el envío 1 falló: HTTP 400: {"debug_info":{"retriable":false,"type":"ProcessingFailedError","message":"Request processing failed"}}
+[2026-12-10 09:08:15]   instalando ffmpeg en el runner…
+[2026-12-10 09:08:47]   versión para Instagram: te_ganas_el_loto_ig720.mp4 (3.6 MB)
+[2026-12-10 09:08:48]   contenedor 17972149878027444 (envío 2/6, API v27.0, tunel 720)
+[2026-12-10 09:08:51]   túnel serveo abierto; Meta descarga el video…
+[2026-12-10 09:09:18]   chequeo OK con la API v27.0
