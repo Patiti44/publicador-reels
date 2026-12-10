@@ -1477,3 +1477,13 @@
 [2026-12-10 12:46:23] Comentando #36 https://www.instagram.com/reel/DgxgdfAyadZ/
 [2026-12-10 12:46:25]   comentario 18214497844373337: 🅰️ Equipo A: yo se lo contaría a toda mi familia. Dale ❤️ si tú también
 [2026-12-10 12:46:30]   comentario 17988552470903400: 🅱️ Equipo B: yo no le diría a nadie. Dale ❤️ si tú también
+[2026-12-10 13:00:42] Chequeo previo de #32 (la_limonada_hd.mp4), sale 2026-12-11 12:30
+[2026-12-10 13:00:43]   contenedor 17972194593027444 (envío 1/6, API v27.0, principal hd)
+[2026-12-10 13:00:43]   publicando la_limonada_hd.mp4 (6.1 MB) en GitHub Pages…
+[2026-12-10 13:01:19]   GitHub Pages listo; Meta descarga el video…
+[2026-12-10 13:01:53]   el envío 1 falló: HTTP 400: {"debug_info":{"retriable":false,"type":"ProcessingFailedError","message":"Request processing failed"}}
+[2026-12-10 13:02:13]   instalando ffmpeg en el runner…
+[2026-12-10 13:02:44]   versión para Instagram: la_limonada_ig720.mp4 (3.4 MB)
+[2026-12-10 13:02:45]   contenedor 17972194830027444 (envío 2/6, API v27.0, tunel 720)
+[2026-12-10 13:02:48]   túnel serveo abierto; Meta descarga el video…
+[2026-12-10 13:03:22]   chequeo OK con la API v27.0
