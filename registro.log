@@ -1718,3 +1718,13 @@
 [2026-12-12 12:39:19] Comentando #37 https://www.instagram.com/reel/Dg2pQvUhulQ/
 [2026-12-12 12:39:21]   comentario 18131942062803685: 🅰️ Equipo A: yo sí le revisaría el celular. Dale ❤️ si eres honesto
 [2026-12-12 12:39:25]   comentario 17958937797323737: 🅱️ Equipo B: yo confío y no reviso nada. Dale ❤️ si eres así
+[2026-12-12 12:51:55] Chequeo previo de #33 (en_cuotas_hd.mp4), sale 2026-12-13 12:30
+[2026-12-12 12:51:56]   contenedor 17972640975027444 (envío 1/6, API v27.0, principal hd)
+[2026-12-12 12:51:56]   publicando en_cuotas_hd.mp4 (6.7 MB) en GitHub Pages…
+[2026-12-12 12:52:23]   GitHub Pages listo; Meta descarga el video…
+[2026-12-12 12:52:56]   el envío 1 falló: HTTP 400: {"debug_info":{"retriable":false,"type":"ProcessingFailedError","message":"Request processing failed"}}
+[2026-12-12 12:53:16]   instalando ffmpeg en el runner…
+[2026-12-12 12:53:40]   versión para Instagram: en_cuotas_ig720.mp4 (3.8 MB)
+[2026-12-12 12:53:41]   contenedor 17972641137027444 (envío 2/6, API v27.0, tunel 720)
+[2026-12-12 12:53:43]   túnel serveo abierto; Meta descarga el video…
+[2026-12-12 12:54:11]   chequeo OK con la API v27.0
